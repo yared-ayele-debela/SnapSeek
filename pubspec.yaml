@@ -35,6 +35,20 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^3.3.2
+  photo_manager: ^3.12.0
+  drift: ^2.29.0
+  drift_flutter: ^0.2.7
+  google_mlkit_text_recognition: ^0.16.0
+  google_mlkit_image_labeling: ^0.15.0
+  workmanager: ^0.9.2
+
+# Upstream workaround for Flutter 3.35.x: workmanager_android 0.9.3 pulls
+# workmanager_platform_interface 0.9.4 (adding foregroundServiceConfig), which
+# breaks workmanager_apple 0.9.4. Pinning to the matching 0.9.2/0.9.3 pair
+# keeps all federated packages compatible until upgrading to Flutter >=3.38.
+dependency_overrides:
+  workmanager_android: 0.9.2
+  workmanager_platform_interface: 0.9.3
 
 dev_dependencies:
   flutter_test:
@@ -46,6 +60,9 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+  drift_dev: ^2.29.0
+  build_runner: ^2.7.1
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

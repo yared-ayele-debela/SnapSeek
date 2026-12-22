@@ -1,0 +1,65 @@
+CREATE TABLE screenshots (
+  id TEXT NOT NULL PRIMARY KEY,
+  taken_at DATETIME NOT NULL,
+  ocr_text TEXT NOT NULL DEFAULT '',
+  labels TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'other',
+  is_category_manual BOOLEAN NOT NULL DEFAULT FALSE,
+  user_note TEXT NOT NULL DEFAULT '',
+  is_pinned BOOLEAN NOT NULL DEFAULT FALSE,
+  is_archived BOOLEAN NOT NULL DEFAULT FALSE,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done', 'failed')),
+  retry_count INTEGER NOT NULL DEFAULT 0,
+  indexed_at DATETIME
+);
+
+CREATE INDEX idx_screenshots_queue ON screenshots (status, taken_at DESC);
+CREATE INDEX idx_screenshots_gallery ON screenshots (is_archived, is_pinned DESC, taken_at DESC);
+CREATE INDEX idx_screenshots_category ON screenshots (category);
+
+CREATE TABLE app_settings (
+  setting_key TEXT NOT NULL PRIMARY KEY,
+  setting_value TEXT NOT NULL
+);
+
+CREATE VIRTUAL TABLE screenshots_fts USING fts5(
+  ocr_text,
+  labels,
+  category,
+  user_note,
+  content='screenshots',
+  content_rowid='rowid',
+  tokenize='unicode61 remove_diacritics 2',
+  prefix='2 3'
+);
+
+CREATE TRIGGER screenshots_ai AFTER INSERT ON screenshots BEGIN
+  INSERT INTO screenshots_fts(rowid, ocr_text, labels, category, user_note)
+  VALUES (new.rowid, new.ocr_text, new.labels, new.category, new.user_note);
+END;
+
+CREATE TRIGGER screenshots_ad AFTER DELETE ON screenshots BEGIN
+  INSERT INTO screenshots_fts(screenshots_fts, rowid, ocr_text, labels, category, user_note)
+  VALUES ('delete', old.rowid, old.ocr_text, old.labels, old.category, old.user_note);
+END;
+
+CREATE TRIGGER screenshots_au
+AFTER UPDATE OF ocr_text, labels, category, user_note ON screenshots BEGIN
+  INSERT INTO screenshots_fts(screenshots_fts, rowid, ocr_text, labels, category, user_note)
+  VALUES ('delete', old.rowid, old.ocr_text, old.labels, old.category, old.user_note);
+  INSERT INTO screenshots_fts(rowid, ocr_text, labels, category, user_note)
+  VALUES (new.rowid, new.ocr_text, new.labels, new.category, new.user_note);
+END;
+
+searchScreenshots:
+SELECT
+  s.**,
+  bm25(screenshots_fts) AS rank,
+  snippet(screenshots_fts, -1, :highlightStart, :highlightEnd, '…', 16) AS match_snippet
+FROM screenshots_fts
+INNER JOIN screenshots s ON s.rowid = screenshots_fts.rowid
+WHERE screenshots_fts MATCH :ftsQuery
+  AND (:includeArchived = 1 OR s.is_archived = 0)
+  AND (:category = '' OR s.category = :category)
+ORDER BY s.is_pinned DESC, rank ASC, s.taken_at DESC
+LIMIT :limit OFFSET :offset;
