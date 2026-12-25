@@ -35,6 +35,10 @@
   - Indexes `ocr_text`, `labels`, `category`, and `user_note` via SQLite triggers (`unicode61 remove_diacritics 2`, prefix indexes `2 3`, no porter stemmer).
   - Escapes quotes, symbols, and FTS5 operators safely; appends `*` for prefix matching.
   - Ranks results with pinned items first, then `bm25`, with highlighted match snippets and category/archive filter chips.
+- **On-Device Duplicate Finder**
+  - Compares small local thumbnails with perceptual difference hashes to group exact and visually similar screenshots.
+  - Scans the currently selected album with progress and skips unreadable images without stopping.
+  - Lets you review and select candidates; deletion requires confirmation and only removes database rows for files the OS confirms were deleted.
 - **Detail Actions & Privacy-Safe Permissions**
   - Pinch-to-zoom preview, copy extracted text, pin, archive, add/edit searchable notes, override category, and confirmed deletion.
   - Handles **full**, **partial (Android 14+ selected photos)**, and **denied** gallery access — deleted-file cleanup runs **only under full access** so hidden photos are never deleted.

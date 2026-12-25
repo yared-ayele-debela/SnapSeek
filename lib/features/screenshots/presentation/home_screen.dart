@@ -4,6 +4,7 @@ import 'package:snapseek/core/database/app_database.dart';
 import 'package:snapseek/core/widgets/app_state_view.dart';
 import 'package:snapseek/features/categories/domain/screenshot_category.dart';
 import 'package:snapseek/features/categories/presentation/category_ui.dart';
+import 'package:snapseek/features/duplicates/presentation/duplicate_finder_screen.dart';
 import 'package:snapseek/features/indexing/application/indexing_controller.dart';
 import 'package:snapseek/features/screenshots/application/screenshots_controller.dart';
 import 'package:snapseek/features/screenshots/domain/gallery_models.dart';
@@ -128,6 +129,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => const SearchScreen(),
+                  ),
+                );
+              },
+            ),
+          if (currentData?.selectedAlbum != null &&
+              currentData!.accessStatus.hasAccess)
+            IconButton(
+              icon: const Icon(Icons.content_copy_outlined),
+              tooltip: 'Find duplicate screenshots',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DuplicateFinderScreen(
+                      album: currentData.selectedAlbum!,
+                    ),
                   ),
                 );
               },

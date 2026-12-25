@@ -61,6 +61,10 @@ class _FakeBgGalleryRepository implements GalleryRepository {
   Future<bool> deleteAsset(String assetId) async => true;
 
   @override
+  Future<Set<String>> deleteAssets(Iterable<String> assetIds) async =>
+      assetIds.toSet();
+
+  @override
   Future<bool> assetExists(String assetId) async => true;
 }
 

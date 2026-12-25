@@ -43,6 +43,17 @@ abstract class GalleryRepository {
   /// Returns `true` if the OS confirmed deletion, or `false` if canceled/failed.
   Future<bool> deleteAsset(String assetId);
 
+  /// Permanently deletes multiple assets, returning only OS-confirmed IDs.
+  Future<Set<String>> deleteAssets(Iterable<String> assetIds) async {
+    final deletedIds = <String>{};
+    for (final id in assetIds) {
+      if (await deleteAsset(id)) {
+        deletedIds.add(id);
+      }
+    }
+    return deletedIds;
+  }
+
   /// Returns `true` if [assetId] still exists in the device photo library.
   /// Should only be relied on for deleted-file cleanup under full access.
   Future<bool> assetExists(String assetId);

@@ -165,12 +165,22 @@ class PhotoManagerGalleryRepository implements GalleryRepository {
 
   @override
   Future<bool> deleteAsset(String assetId) async {
-    final deletedIds = await PhotoManager.editor.deleteWithIds([assetId]);
-    final deleted = deletedIds.contains(assetId);
-    if (deleted) {
-      _assetCache.remove(assetId);
+    final deletedIds = await deleteAssets([assetId]);
+    return deletedIds.contains(assetId);
+  }
+
+  @override
+  Future<Set<String>> deleteAssets(Iterable<String> assetIds) async {
+    final ids = assetIds.toList();
+    if (ids.isEmpty) {
+      return const {};
     }
-    return deleted;
+
+    final deletedIds = await PhotoManager.editor.deleteWithIds(ids);
+    for (final id in deletedIds) {
+      _assetCache.remove(id);
+    }
+    return deletedIds.toSet();
   }
 
   @override
